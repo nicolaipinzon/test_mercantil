@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">Mercantil Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <page name="credentials" position="attributes">
+                <!-- <attribute name="invisible" separator="or" add="code == 'mercantil_td'"/> -->
+                <attribute name="invisible">0</attribute>
+            </page>
+            <page name="credentials" position="inside">
+                <group name="mercantil_credentials" invisible="code != 'mercantil_td'">
+                    <group string="Datos de Configuración" name="mercantil_configuration" >
+                        <field string="Client ID" name="mercantil_td_client_id"/>
+                        <field string="Merchant ID" name="mercantil_td_merchant_id"/>
+                        <field string="Terminal ID" name="mercantil_td_terminal_id"/>
+                        <field string="URL" name="mercantil_td_url"/>
+                        <field string="Clave de Cifrado" name="mercantil_td_secret_key"/>
+                    </group>
+                    <group string="Pago Móvil" name="p2p">
+                        <field string="Número Móvil" name="mercantil_td_origin_mobile_number" placeholder="584XXXXXXXXX"/>
+                        <field string="Documento de Identidad" name="mercantil_td_origin_identification" placeholder="JXXXXXXXXX"/>
+                    </group>
+                </group>
+            </page>
+        </field>
+    </record>
+
+</odoo>

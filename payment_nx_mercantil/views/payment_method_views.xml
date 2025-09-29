@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<odoo>
+    <record id="payment_method_form_inherit" model="ir.ui.view">
+        <field name="name">Payment Method Form Inherit</field>
+        <field name="model">payment.method</field>
+        <field name="inherit_id" ref="payment.payment_method_form"/>
+        <field name="arch" type="xml">
+            <page name="configuration" position="inside">
+                <group name="otp" invisible="code not in ('mercantil_td', 'mercantil_pm')">
+                    <field name="use_otp"/>
+                </group>                
+            </page>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="inline_form">
+        <div t-attf-id="demo-container-{{provider_id}}">
+            <t t-if="pm_sudo.code == 'mercantil_td'" t-call="payment_nx_mercantil.payment_details_td"/>
+            <t t-elif="pm_sudo.code == 'mercantil_pm'" t-call="payment_nx_mercantil.payment_details_pm"/>
+            <!-- <t t-else="" t-call="payment_nx_mercantil.payment_details_td"/> -->
+        </div>
+    </template>
+    <template id="express_inline_form">
+        <div>
+            <t t-if="payment_method_code == 'mercantil_td'" t-call="payment_nx_mercantil.payment_details_td"/>
+            <t t-elif="payment_method_code == 'mercantil_c2p'" t-call="payment_nx_mercantil.payment_details_c2p"/>
+            <t t-elif="payment_method_code == 'mercantil_p2c'" t-call="payment_nx_mercantil.payment_details_p2c"/>
+            <t t-else="" t-call="payment_nx_mercantil.payment_details_td"/>
+            <div t-if="shipping_info_required"
+                 t-attf-id="o_payment_mercantil_td_shipping_info_{{provider_id}}"
+            >
+                <t t-set="customer" t-value="request.env.user.partner_id"/>
+                <div class="row mt-0">
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_name" class=" mt-0">
+                            <small><b>Name</b></small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_name"
+                               class="form-control"
+                               t-att-value="customer.name"
+                               readonly="1"
+                               required=""
+                        />
+                    </div>
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_email" class=" mt-0">
+                            <small>Email</small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_email"
+                               class="form-control"
+                               t-att-value="customer.email or 'example@example.com'"
+                               readonly="1"
+                        />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_address" class="mt-1">
+                            <small><b>Street and Number</b></small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_address"
+                               class="form-control"
+                               required=""
+                               t-att-value="customer.street or 'Rue des Bourlottes 9'"
+                               readonly="1"
+                        />
+                    </div>
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_address2" class="mt-1">
+                            <small>Street 2</small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_address2"
+                               class="form-control"
+                               t-att-value="customer.street2"
+                               readonly="1"
+                        />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_zip" class="mt-1">
+                            <small><b>Zip Code</b></small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_zip"
+                               class="form-control"
+                               required=""
+                               t-att-value="customer.zip or '1367'"
+                               readonly="1"
+                        />
+                    </div>
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_city" class="mt-1">
+                            <small><b>City</b></small>
+                        </label>
+                        <input type="text"
+                               id="o_payment_mercantil_td_shipping_city"
+                               class="form-control"
+                               t-att-value="customer.city or 'Ramillies'"
+                               readonly="1"
+                               required=""
+                        />
+                    </div>
+                    <div class="col mb-0">
+                        <label for="o_payment_mercantil_td_shipping_country" class="mt-1">
+                            <small><b>Country</b></small>
+                        </label>
+                        <select id="o_payment_mercantil_td_shipping_country"
+                                class="form-select"
+                                disabled="true"
+                        >
+                            <option t-att-value="customer.country_id.code or 'BE'"
+                                    t-out="customer.country_id.name or 'Belgium'"
+                            />
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+
+    <template id="token_inline_form">
+        <div t-attf-id="demo-token-container-{{token_sudo.id}}">
+            <div class="alert alert-warning mb-0">
+                <span t-if="token_sudo.demo_simulated_state=='pending'">
+                    Payments made with this payment method will remain <b>pending</b>.
+                </span>
+                <span t-elif="token_sudo.demo_simulated_state=='done'">
+                    Payments made with this payment method will be <b>successful</b>.
+                </span>
+                <span t-elif="token_sudo.demo_simulated_state=='cancel'">
+                    Payments made with this payment method will be automatically <b>cancelled</b>.
+                </span>
+                <span t-else="">
+                    Payments made with this payment method will simulate a processing <b>error</b>.
+                </span>
+            </div>
+        </div>
+    </template>
+
+  
+    <template id="payment_details_td">
+        <div class="row gap2 gap-md-0">
+            <input name="provider_id" type="hidden" id="provider_id" t-att-value="id"/>
+            <input name="partner_id" type="hidden" t-att-value="partner_id"/>
+            <input name="partner_id" type="checkbox" t-att-value="pm_sudo.use_otp"/>
+
+            
+            <div class="col-12 mt-0 mb-0">
+                <label for="mercantil_td_card_type" class="mt-0">
+                    <small>Tipo de Tarjeta</small>
+                </label>
+                <select id="mercantil_td_card_type" name="mercantil_td_card_type" class="form-select" onchange="handleCardTypeChange(this.value)">
+                    <option value="TDD">TARJETA DE DEBITO</option>
+                    <option value="TDC">TARJETA DE CRÉDITO</option>
+                </select>
+            </div>
+            
+            <!-- Sección para Tarjeta de Débito -->
+            <div id="debit_card_section" class="card-type-section">
+                <t t-call="payment_nx_mercantil.payment_details_td_debit"/>
+            </div>
+            
+            <!-- Sección para Tarjeta de Crédito -->
+            <div id="credit_card_section" class="card-type-section" style="display: none;">
+                <t t-call="payment_nx_mercantil.payment_details_td_credit"/>
+            </div>
+            <!--<div class="col-12 col-md-12 mb-0">
+                <label for="simulated_payment_state" class="mt-0 text-muted">
+                    <small>Payment Status</small>
+                </label>
+                 <select id="simulated_payment_state" class="form-select">
+                    <option value="done" title="Successful payment">
+                        Successful
+                    </option>
+                    <option value="pending" title="Payment processing">
+                        Pending
+                    </option>
+                    <option value="cancel" title="Payment cancelled by customer">
+                        Cancelled
+                    </option>
+                    <option value="error" title="Processing error">
+                        Error
+                    </option>
+                </select> 
+            </div>-->
+        </div>
+    </template>
+
+    <!-- Template para Tarjeta de Débito -->
+    <template id="payment_details_td_debit">
+        <div class="row gap2 gap-md-0">
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_document_type_debit" class="mt-0">
+                    <small>Tipo de Documento</small>
+                </label>
+                <select id="mercantil_td_document_type_debit" name="mercantil_td_document_type" class="form-select">
+                    <option value="V">V</option>
+                    <option value="J">J</option>
+                    <option value="E">E</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_document_debit" class="mt-0">
+                    <small>Documento</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_document"
+                       id="mercantil_td_document_debit"
+                       class="form-control"
+                       placeholder="Documento"/>
+            </div>
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_account_type_debit" class="mt-0">
+                    <small>Tipo de Cuenta</small>
+                </label>
+                <select id="mercantil_td_account_type_debit" name="mercantil_td_account_type" class="form-select">
+                    <option value="cc">Corriente</option>
+                    <option value="ca">Ahorro</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_td_card_number_debit" class="mt-0">
+                    <small>Número de Tarjeta</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_card_number"
+                       id="mercantil_td_card_number_debit"
+                       class="form-control"
+                       placeholder="XXXX XXXX XXXX XXXX"/>
+            </div>
+
+            <div class="col-12 col-md-2 mt-0 mb-0">
+                <label for="mercantil_td_cvv_debit" class="mt-0">
+                    <small>CVV</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_cvv"
+                       id="mercantil_td_cvv_debit"
+                       class="form-control"
+                       placeholder="CVV"/>
+            </div>
+
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_expiration_date_debit" class="mt-0">
+                    <small>Fecha de Expiración</small>
+                </label>
+                <input  type="text" 
+                        name="mercantil_td_expiration_date" 
+                        id="mercantil_td_expiration_date_debit" 
+                        class="form-control" 
+                        placeholder="YYYY/MM"/>
+            </div>
+        </div>
+    </template>
+
+    <!-- Template para Tarjeta de Crédito -->
+    <template id="payment_details_td_credit">
+        <div class="row gap2 gap-md-0">
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_document_type_credit" class="mt-0">
+                    <small>Tipo de Documento</small>
+                </label>
+                <select id="mercantil_td_document_type_credit" name="mercantil_td_document_type" class="form-select">
+                    <option value="V">V</option>
+                    <option value="J">J</option>
+                    <option value="E">E</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_document_credit" class="mt-0">
+                    <small>Documento</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_document"
+                       id="mercantil_td_document_credit"
+                       class="form-control"
+                       placeholder="Documento"/>
+            </div>
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_account_type_credit" class="mt-0">
+                    <small>Tipo de Cuenta</small>
+                </label>
+                <select id="mercantil_td_account_type_credit" name="mercantil_td_account_type" class="form-select">
+                    <option value="cc">Corriente</option>
+                    <option value="ca">Ahorro</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_td_card_number_credit" class="mt-0">
+                    <small>Número de Tarjeta</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_card_number"
+                       id="mercantil_td_card_number_credit"
+                       class="form-control"
+                       placeholder="XXXX XXXX XXXX XXXX"/>
+            </div>
+
+            <div class="col-12 col-md-2 mt-0 mb-0">
+                <label for="mercantil_td_cvv_credit" class="mt-0">
+                    <small>CVV</small>
+                </label>
+                <input type="text"
+                       name="mercantil_td_cvv"
+                       id="mercantil_td_cvv_credit"
+                       class="form-control"
+                       placeholder="CVV"/>
+            </div>
+
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_td_expiration_date_credit" class="mt-0">
+                    <small>Fecha de Expiración</small>
+                </label>
+                <input  type="text" 
+                        name="mercantil_td_expiration_date" 
+                        id="mercantil_td_expiration_date_credit" 
+                        class="form-control" 
+                        placeholder="YYYY/MM"/>
+            </div>
+            
+            <!-- Campos adicionales para tarjeta de crédito -->
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_td_installments_credit" class="mt-0">
+                    <small>Cuotas</small>
+                </label>
+                <select id="mercantil_td_installments_credit" name="mercantil_td_installments" class="form-select">
+                    <option value="1">1 Cuota</option>
+                    <option value="3">3 Cuotas</option>
+                    <option value="6">6 Cuotas</option>
+                    <option value="12">12 Cuotas</option>
+                </select>
+            </div>
+        </div>
+    </template>
+
+    <template id="payment_details_pm">
+        <div class="row gap2 gap-md-0">
+            <input name="provider_id" type="hidden" id="provider_id" t-att-value="id"/>
+            <input name="partner_id" type="hidden" t-att-value="partner_id"/>
+           
+            <div class="col-12 mt-0 mb-0">
+                Número de Teléfono:  <input name="phone" t-att-readonly="true" t-att-value="provider_sudo.mercantil_td_origin_mobile_number" class="form-control"/>
+            </div>
+            <div class="col-12 mt-0 mb-0">
+                Documento de identidad: <input name="identification" t-att-readonly="true" t-att-value="provider_sudo.mercantil_td_origin_identification" class="form-control"/>
+            </div>
+            <div class="col-12 mt-0 mb-0">
+                Banco: Mercantil
+            </div>
+            <div class="col-12 col-md-3 mt-0 mb-0">
+                <label for="mercantil_c2p_document_type" class="mt-0">
+                    <small>Tipo</small>
+                </label>
+                <select id="mercantil_c2p_document_type" name="mercantil_c2p_document_type" class="form-select">
+                    <option value="V">V</option>
+                    <option value="J">J</option>
+                    <option value="E">E</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4 mt-0 mb-0">
+                <label for="mercantil_c2p_document" class="mt-0">
+                    <small>Documento </small>
+                </label>
+                <input type="text"
+                       name="mercantil_c2p_document"
+                       id="mercantil_c2p_document"
+                       class="form-control"
+                       placeholder="Cédula o RIF"/>
+            </div>
+            <div class="col-12 col-md-5 mt-0 mb-0">
+                <label for="mercantil_c2p_phone" class="mt-0">
+                    <small>Número de Teléfono</small>
+                </label>
+                <input type="tel"
+                       name="mercantil_c2p_phone"
+                       id="mercantil_c2p_phone"
+                       class="form-control"
+                       placeholder="04XX-XXXXXXX"/>
+            </div>
+
+            <div class="col-12 col-md-5 mt-0 mb-0">
+                <label for="mercantil_c2p_reference" class="mt-0">
+                    <small>Número de Referencia</small>
+                </label>
+                <input type="text"
+                       name="mercantil_c2p_reference"
+                       id="mercantil_c2p_reference"
+                       class="form-control"
+                       placeholder="Referencia del pago móvil"/>
+            </div>
+
+            <div class="col-12 col-md-7 mt-0 mb-0">
+                <label for="mercantil_c2p_otp" class="mt-0">
+                    <small>OTP</small>
+                </label>
+                <input type="text" 
+                        name="mercantil_c2p_otp"
+                        id="mercantil_c2p_otp"
+                        class="form-control"
+                        placeholder="Clave telefónica"/>
+            </div>
+            <div class="col-12 mt-0 mb-0">
+                <label for="mercantil_c2p_banks" class="mt-0">
+                    <small>Banco</small>
+                </label>
+                <select id="mercantil_c2p_banks" name="mercantil_c2p_banks" class="form-select">
+                    <option value="0102">(0102) BANCO DE VENEZUELA</option>
+                    <option value="0104">(0104) BANCO VENEZOLANO DE CREDITO</option>
+                    <option value="0105">(0105) BANCO MERCANTIL</option>
+                    <option value="0108">(0108) BBVA PROVINCIAL</option>
+                    <option value="0114">(0114) BANCARIBE</option>
+                    <option value="0115">(0115) BANCO EXTERIOR</option>
+                    <option value="0128">(0128) BANCO CARONI</option>
+                    <option value="0134">(0134) BANESCO</option>
+                    <option value="0137">(0137) BANCO SOFITASA</option>
+                    <option value="0138">(0138) BANCO PLAZA</option>
+                    <option value="0146">(0146) BANGENTE</option>
+                    <option value="0151">(0151) BANCO FONDO COMUN</option>
+                    <option value="0156">(0156) 100% BANCO</option>
+                    <option value="0157">(0157) DELSUR BANCO UNIVERSAL</option>
+                    <option value="0163">(0163) BANCO DEL TESORO</option>
+                    <option value="0168">(0168) BANCRECER</option>
+                    <option value="0169">(0169) R4 BANCO MICROFINANCIERO C.A.</option>
+                    <option value="0171">(0171) BANCO ACTIVO</option>
+                    <option value="0172">(0172) BANCAMIGA BANCO UNIVERSAL, C.A.</option>
+                    <option value="0173">(0173) BANCO INTERNACIONAL DE DESARROLLO</option>
+                    <option value="0174">(0174) BANPLUS</option>
+                    <option value="0175">(0175) BANCO DIGITAL DE LOS TRABAJADORES, BANCO UNIVERSA</option>
+                    <option value="0177">(0177) BANFANB</option>
+                    <option value="0178">(0178) N58 BANCO DIGITAL BANCO MICROFINANCIERO S A</option>
+                    <option value="0191">(0191) BANCO NACIONAL DE CREDITO</option>
+                </select>
+            </div>
+            
+
+            <!-- <div class="col-12 col-md-4 mb-0">
+                <label for="simulated_payment_state_pm" class="mt-0 text-muted">
+                    <small>Payment Status</small>
+                </label>
+                <select id="simulated_payment_state_pm" class="form-select">
+                    <option value="done" title="Successful payment">
+                        Successful
+                    </option>
+                    <option value="pending" title="Payment processing">
+                        Pending
+                    </option>
+                    <option value="cancel" title="Payment cancelled by customer">
+                        Cancelled
+                    </option>
+                    <option value="error" title="Processing error">
+                        Error
+                    </option>
+                </select>
+            </div> -->
+        </div>
+    </template>
+
+    <template id="payment_details_p2c">
+        <div class="row gap2 gap-md-0">
+            <input name="provider_id" type="hidden" id="provider_id" t-att-value="id"/>
+            <input name="partner_id" type="hidden" t-att-value="partner_id"/>
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_p2c_phone" class="mt-0">
+                    <small>Número de Teléfono</small>
+                </label>
+                <input type="tel"
+                       name="mercantil_p2c_phone"
+                       id="mercantil_p2c_phone"
+                       class="form-control"
+                       placeholder="04XX-XXXXXXX"/>
+            </div>
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_p2c_reference" class="mt-0">
+                    <small>Número de Referencia</small>
+                </label>
+                <input type="text"
+                       name="mercantil_p2c_reference"
+                       id="mercantil_p2c_reference"
+                       class="form-control"
+                       placeholder="Referencia del pago móvil"/>
+            </div>
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_p2c_reference" class="mt-0">
+                    <small>Fecha de operación</small>
+                </label>
+                <input type="date"
+                       name="mercantil_p2c_operation_date"
+                       id="mercantil_p2c_operation_date"
+                       class="form-control"
+                       placeholder="2025-09-05"/>
+            </div>
+            <div class="col-12 col-md-6 mt-0 mb-0">
+                <label for="mercantil_p2c_amount" class="mt-0">
+                    <small>Monto</small>
+                </label>
+                <input type="number"
+                       name="mercantil_p2c_amount"
+                       id="mercantil_p2c_amount"
+                       class="form-control"
+                       placeholder="100.00"/>
+            </div>
+        </div>
+    </template>
+
+
+</odoo>
